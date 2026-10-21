@@ -1,0 +1,31 @@
+{
+  "domain_file": "config/domain.json",
+  "paths": {
+    "items": "data/raw/items.json",
+    "raw_documents": "data/raw/documents",
+    "processed_documents": "data/processed/documents",
+    "vector_store": "storage/chroma",
+    "collection_cache": "storage/cache",
+    "logs": "storage/logs",
+    "sources": "data/sources.csv"
+  },
+  "collections": {
+    "items": "item_metadata",
+    "documents": "external_documents"
+  },
+  "chunking": {
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "retrieval": {
+    "search_type": "similarity",
+    "top_k": 5,
+    "fetch_k": 30,
+    "lambda_mult": 0.5
+  },
+  "http": {
+    "timeout_seconds": 15,
+    "max_retries": 3,
+    "min_interval_seconds": 1
+  }
+}

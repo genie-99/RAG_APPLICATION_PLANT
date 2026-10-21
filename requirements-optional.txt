@@ -1,0 +1,8 @@
+# Install only when choosing the optional web / PDF extensions.
+-r requirements.txt
+# F2013: versions specified on p. 6.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.5
+# F2016: the PDF mentions pypdf but does not specify its version.
+pypdf

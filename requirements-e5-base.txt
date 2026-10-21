@@ -1,0 +1,4 @@
+# E5 and BGE-M3 use the same local runtime packages.
+# This installs libraries, not either model's weights.
+# Install CUDA-enabled torch first; see docs/e5_base.md.
+-r requirements-bge-m3.txt
