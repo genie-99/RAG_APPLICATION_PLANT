@@ -1,9 +1,25 @@
-"""F2009: st.session_state 내 item_id별 대화 기록과 선택 항목 관리.
-
-사용자별 세션의 histories[item_id]를 사용한다. 대화를 전역 변수나 공유 자원 캐시에
-저장하지 않는다. 조건 탐색 결과 선택 시 selected_item_id만 바꾸고 항목별 기록을 유지한다.
-"""
+"""사용자 세션 안에서 식물별 대화 기록을 분리한다."""
+from src.models import ChatResponse
 
 
-def get_history(session: object, item_id: str) -> list[dict[str, str]]:
-    raise NotImplementedError("F2009: 사용자 세션의 항목별 대화 기록을 구현하세요.")
+def get_history(session, item_id: str) -> list[dict]:
+    if not isinstance(item_id, str) or not item_id.strip():
+        raise ValueError("대화를 저장할 식물 ID가 필요합니다.")
+    histories = session.setdefault("histories", {})
+    return histories.setdefault(item_id, [])
+
+
+def append_turn(session, item_id: str, question: str, response: ChatResponse) -> None:
+    history = get_history(session, item_id)
+    history.extend([
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": response.answer, "response": response},
+    ])
+
+
+def select_item(session, item_id: str) -> None:
+    session["selected_item_id"] = item_id
+
+
+def clear_history(session, item_id: str) -> None:
+    session.setdefault("histories", {})[item_id] = []

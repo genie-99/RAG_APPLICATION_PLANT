@@ -22,7 +22,7 @@ def load_document_bundle(path: Path, item_id: str) -> list[SourceDocument]:
         raise ValueError("문서 묶음의 최상위 구조는 배열이어야 합니다.")
 
     documents: list[SourceDocument] = []
-    seen_ids: set[tuple[str, str]] = set()
+    seen_ids: set[tuple[str, str, int | None]] = set()
     for index, record in enumerate(records, start=1):
         if not isinstance(record, dict):
             raise ValueError(f"{index}번째 문서는 객체여야 합니다.")
@@ -31,11 +31,6 @@ def load_document_bundle(path: Path, item_id: str) -> list[SourceDocument]:
             value = record.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{index}번째 문서의 {field}가 필요합니다.")
-
-        identity = (record["item_id"], record["document_id"])
-        if identity in seen_ids:
-            raise ValueError(f"중복된 문서입니다: {identity}")
-        seen_ids.add(identity)
 
         source_data = record.get("source")
         if not isinstance(source_data, dict):
@@ -50,6 +45,10 @@ def load_document_bundle(path: Path, item_id: str) -> list[SourceDocument]:
         page = source_data.get("page")
         if page is not None and (type(page) is not int or page < 1):
             raise ValueError(f"{index}번째 문서의 page는 1 이상의 정수여야 합니다.")
+        identity = (record["item_id"], record["document_id"], page)
+        if identity in seen_ids:
+            raise ValueError(f"중복된 문서/페이지입니다: {identity}")
+        seen_ids.add(identity)
         is_primary = record.get("is_primary", False)
         if not isinstance(is_primary, bool):
             raise ValueError(f"{index}번째 문서의 is_primary는 불리언이어야 합니다.")

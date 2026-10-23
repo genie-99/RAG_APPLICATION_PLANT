@@ -12,6 +12,7 @@ import argparse
 import logging
 
 from src.collectors.local_files import load_pdf_directory
+from src.collectors.registry import record_sources
 from src.config import load_settings, project_path
 from src.models import Chunk
 from src.vectorstore.chunking import split_document
@@ -98,6 +99,8 @@ def run(*, dry_run: bool = False, embedding_backend: str = "api") -> int:
     if stored != len(chunks):
         raise RuntimeError(f"입력 청크 {len(chunks)}개와 저장 확인 {stored}개가 다릅니다.")
     after = len(document_store.get(include=[])["ids"])
+    if settings["paths"].get("sources"):
+        record_sources(project_path(settings["paths"]["sources"]), chunks)
 
     # 실제 저장/오래된 청크 정리/결과 조회가 성공해야 완료를 표시한다.
     print(f"이번 입력의 저장 확인: {stored}건")

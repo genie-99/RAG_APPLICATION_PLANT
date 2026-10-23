@@ -1,5 +1,9 @@
 {
   "domain_file": "config/domain.json",
+  "embedding_backend": "api",
+  "ingestion": {
+    "source": "local"
+  },
   "paths": {
     "items": "data/raw/items.json",
     "raw_documents": "data/raw/documents",

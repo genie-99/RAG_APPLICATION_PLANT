@@ -1,0 +1,13 @@
+{
+  "version": "plant-experiments-v1",
+  "seed": 42,
+  "judge_model": "gpt-4.1",
+  "baseline": "baseline",
+  "variants": [
+    {"id": "baseline", "label": "기준: 스킬 적용, 외부 자료 최대 5개", "model": "configured", "use_skill": true, "retrieval": {"search_type": "similarity", "top_k": 5}},
+    {"id": "top_k_1", "label": "외부 자료 최대 1개", "model": "configured", "use_skill": true, "retrieval": {"search_type": "similarity", "top_k": 1}},
+    {"id": "metadata_only", "label": "기본 정보만 사용", "model": "configured", "use_skill": true, "retrieval": {"search_type": "similarity", "top_k": 0}},
+    {"id": "skill_off", "label": "스킬 미적용", "model": "configured", "use_skill": false, "retrieval": {"search_type": "similarity", "top_k": 5}},
+    {"id": "model_gpt_4_1", "label": "답변 모델만 gpt-4.1", "model": "gpt-4.1", "use_skill": true, "retrieval": {"search_type": "similarity", "top_k": 5}}
+  ]
+}

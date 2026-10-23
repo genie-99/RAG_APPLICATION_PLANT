@@ -11,6 +11,7 @@ import argparse
 import logging
 
 from src.config import load_domain, load_settings, project_path
+from src.collectors.registry import record_sources
 from src.data.loader import load_items
 from src.data.text_builder import build_item_text
 from src.vectorstore.indexing import index_items
@@ -65,6 +66,8 @@ def run(*, dry_run: bool = False, embedding_backend: str = "api") -> int:
     if stored != len(items):
         raise RuntimeError(f"입력 {len(items)}건과 저장 확인 {stored}건이 다릅니다.")
     after = len(item_store.get(include=[])["ids"])
+    if settings["paths"].get("sources"):
+        record_sources(project_path(settings["paths"]["sources"]), items)
 
     # 완료 안내는 색인과 결과 조회가 모두 성공한 뒤에 출력한다.
     print(f"이번 입력의 저장 확인: {stored}건")

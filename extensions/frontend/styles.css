@@ -1,12 +1,15 @@
-/* F2013 선택 과제: 별도 프론트엔드 스타일의 시작 위치. */
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-}
-
-main {
-  max-width: 60rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
-}
+:root{font-family:system-ui,"Malgun Gothic",sans-serif;color:#173b2d;background:#f5f6f0;line-height:1.65}
+*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 4vw;border-bottom:1px solid #d8e0d3;background:#fff}
+.brand{font-size:1.2rem;font-weight:750}header>span:last-child,.muted{color:#62756a;font-size:.9rem}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1250px;margin:2.5rem auto;padding:0 1.5rem;gap:3rem}
+aside{padding:1.5rem;border:1px solid #d8e0d3;border-radius:18px;background:#fff;align-self:start}
+h1{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.05em;margin:0}label{display:block;font-weight:650;margin:.8rem 0 .4rem}
+select,textarea{width:100%;padding:.8rem;border:1px solid #bacbbd;border-radius:9px;font:inherit;background:#fff;color:inherit}textarea{min-height:100px;resize:vertical}
+button{font:inherit;border:0;border-radius:9px;padding:.65rem 1rem;background:#236343;color:white;cursor:pointer}button:hover{background:#174d32}button:disabled{opacity:.5;cursor:wait}
+button.secondary,nav button{background:#e8eee5;color:#244a35}nav{display:flex;gap:.5rem;margin:1.6rem 0;flex-wrap:wrap}nav button[aria-pressed=true]{background:#236343;color:white}
+:focus-visible{outline:3px solid #d0a843;outline-offset:3px}form{background:white;border:1px solid #d8e0d3;border-radius:14px;padding:1.2rem;margin-top:1rem}form button{margin-top:.6rem}
+details{margin:1rem 0}summary{cursor:pointer;font-weight:600}dt{font-weight:650}dd{margin:0 0 .5rem;color:#52695b}
+.message,.result{padding:1.2rem;border:1px solid #d8e0d3;border-radius:14px;background:#fff;margin:1rem 0}.message.user{background:#e8eee5;margin-left:8%}
+.message p,.evidence-text{white-space:pre-wrap;overflow-wrap:anywhere}.message .role{font-size:.8rem;color:#62756a;font-weight:650}.evidence-text{font-size:.9rem}
+#status{min-height:1.7rem;color:#536b5b}#status.error{color:#a12424}a{color:#236343}[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:1.5rem;margin-top:1.5rem}header>span:last-child{display:none}aside{padding:1rem}nav button{flex:1;padding:.6rem;word-break:keep-all}main{padding:0 1rem}}

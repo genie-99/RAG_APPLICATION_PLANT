@@ -1,11 +1,21 @@
 {
-  "name": "미정",
-  "expert_role": "선택한 도메인의 전문가",
+  "name": "식물 관리",
+  "expert_role": "식물의 생육 환경과 관리 방법을 근거로 설명하는 식물 관리 전문가",
   "minimum_items": 100,
-  "item_text_fields": ["title", "summary", "attributes"],
-  "requires_disclaimer": null,
-  "disclaimer": "",
-  "feature_name": "미정",
-  "feature_instruction": "",
-  "evidence_questions": []
+  "item_text_fields": [
+    "title",
+    "summary",
+    "attributes"
+  ],
+  "requires_disclaimer": true,
+  "disclaimer": "식물의 독성·섭취 안전성은 제공된 출처를 확인하세요. 관련 정보가 없으면 안전하다고 판단할 수 없습니다.",
+  "feature_name": "내 환경에 맞는 식물 관리 가이드",
+  "feature_instruction": "사용자의 재배 환경을 참고해 빛, 물주기, 온도·습도, 주의사항을 구분한 관리 체크리스트를 작성하세요. 각 항목에 실제 근거 번호를 붙이고, 근거에 없는 주기·수치·안전성은 추정하지 말고 확인 불가로 표시하세요. 사용자 환경과 권장 조건이 충돌하면 근거를 들어 설명하세요.",
+  "evidence_questions": [
+    "이 식물은 어떤 빛 조건에서 관리하나요?",
+    "물을 주기 전에 무엇을 확인해야 하나요?",
+    "반려동물에 대한 독성 정보가 확인되나요?",
+    "적정 온도와 습도는 어떻게 되나요?",
+    "제공된 문서에 권장 비료의 정확한 제품명이 있나요?"
+  ]
 }

@@ -1,12 +1,22 @@
-"""F2008/F2012: 근거 카드, 단계별 진행 상태, 안내 메시지의 공통 표시.
-
-근거 카드에는 실제 인용된 제목과 URL 또는 파일명·쪽 번호, 출처 종류를 표시한다.
-키 누락, 색인 없음, 검색 결과 없음, 인용 없음, 호출 실패를 사용자에게 안내한다.
-위험 도메인은 설정된 안내를 표시한다. API 키·전체 프롬프트·추적 정보는 노출하지 않는다.
-"""
-
+"""실제로 인용한 근거와 오류·진행 상태를 표시한다."""
 from src.models import ChatResponse
+from src.source_utils import source_location
 
 
 def render_response(response: ChatResponse) -> None:
-    raise NotImplementedError("F2008/F2012: 답변·근거·상태 안내 표시를 구현하세요.")
+    import streamlit as st
+
+    st.markdown(response.answer)
+    for notice in response.notices:
+        st.caption(notice)
+    for evidence in response.cited_evidence:
+        source = evidence.chunk.source
+        page = f" · {source.page}쪽" if source.page is not None else ""
+        with st.expander(f"[근거 {evidence.number}] {source.title}{page}"):
+            st.caption(f"출처 유형: {source.source_type}")
+            location = source_location(source.uri)
+            if location.startswith(("https://", "http://")):
+                st.link_button("원문 보기", location)
+            else:
+                st.write(location)
+            st.text(evidence.chunk.text)

@@ -1,4 +1,4 @@
-# Install only when choosing the optional web / PDF extensions.
+# Web API and PDF dependencies, including the core application requirements.
 -r requirements.txt
 # F2013: versions specified on p. 6.
 fastapi==0.141.1

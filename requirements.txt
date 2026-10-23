@@ -1,5 +1,5 @@
 # Versions transcribed from the project specification, pp. 5-6.
-# Dependency installation / compatibility has not been verified in this scaffold.
+# Resolver dry-run verified on 2026-10-22; tested environment versions: docs/validation.md.
 langchain==1.3.14
 langgraph==1.2.10
 langsmith==0.10.17

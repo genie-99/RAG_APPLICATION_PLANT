@@ -13,3 +13,4 @@ class RAGState(TypedDict, total=False):
     answer: str
     cited_evidence: list[Evidence]
     notices: list[str]
+    skill_instructions: str

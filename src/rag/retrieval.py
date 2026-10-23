@@ -16,7 +16,7 @@ from src.vectorstore.store import create_stores
 if TYPE_CHECKING:
     from langchain_chroma import Chroma
 
-
+# 비어있는 문자열인지 검사
 def _require_text(value: object, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{name}는 비어 있지 않은 문자열이어야 합니다.")

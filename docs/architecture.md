@@ -1,6 +1,6 @@
 # 파일 아키텍처와 RAG 파이프라인 설계
 
-기준: [프로젝트 명세서](../AI코어프로젝트_2회차_요구사항정의서.pdf) 5~8쪽의 책임 분리와 기획 항목, 11~17쪽의 구현 명세. 이 문서는 구현 전 설계이며 아래 기능은 아직 동작하지 않습니다.
+기준: [프로젝트 명세서](../AI코어프로젝트_2회차_요구사항정의서.pdf) 5~8쪽의 책임 분리와 기획 항목, 11~17쪽의 구현 명세. 2026-10-22 구현과 실행 결과를 반영했습니다. 검증 범위는 [검증 기록](validation.md)에서 구분합니다.
 
 ## 책임과 의존 방향
 
@@ -20,6 +20,10 @@ UI는 서비스 함수를 호출하고, 서비스가 수집·색인·RAG 실행�
 | 파일 | 책임 |
 | --- | --- |
 | `src/config.py` | 루트 기준 경로, JSON 설정, 환경변수 로딩 |
+| `src/llm.py` | 채팅 모델 연결, 텍스트/JSON 검증, 출력 형식 오류 1회 재시도 |
+| `src/services/runtime.py` | 설정·항목·모델·저장소 재사용, 입력 검사, 공유 자원 잠금 |
+| `src/services/errors.py` | 외부 오류 원문을 노출하지 않는 사용자 안내 |
+| `src/source_utils.py`, `src/collectors/registry.py` | 안전한 출처 주소 표시와 출처 CSV 기록 |
 | `src/models.py` | DomainItem, SourceRef, DocumentCandidate, SourceDocument, Chunk, Evidence, ChatResponse |
 | `src/data/loader.py` | 약 100건 이상의 항목 로드, 필수 필드와 고유 ID 검증 |
 | `src/data/text_builder.py` | 도메인 속성을 합친 항목당 하나의 색인 텍스트 |
@@ -45,7 +49,7 @@ UI는 서비스 함수를 호출하고, 서비스가 수집·색인·RAG 실행�
 | `src/ui/session.py` | 사용자 세션 안의 항목별 대화 기록 |
 | `src/ui/components.py` | 답변·근거 카드·진행 상태·사용자 안내 |
 
-현재 실제 코드가 제공되는 부분은 공통 데이터 계약, 설정·프롬프트 로더, 그래프 연결, 시작 안내 화면입니다. 주요 기능은 명시적인 미구현 함수로 표시했습니다.
+위 책임의 코드는 Streamlit과 FastAPI에서 연결해 실행합니다. 기본 임베딩은 API이며 기존 BGE-M3/E5 구현을 선택할 수도 있습니다. 이번 실제 연결 검증은 API 임베딩과 gpt-5-mini를 사용했습니다.
 
 ## 데이터 준비와 수집 흐름
 
@@ -95,11 +99,11 @@ UI는 서비스 함수를 호출하고, 서비스가 수집·색인·RAG 실행�
      → 답변 + 실제 인용된 근거 → 화면
 ```
 
-`graph.py`는 `StateGraph`에 두 노드와 시작·종료 연결을 등록한 골격입니다. 상태·노드·간선 구성은 [LangGraph Graph API 문서](https://docs.langchain.com/oss/python/langgraph/graph-api)를 참고했습니다.
+`graph.py`는 `StateGraph`에 두 노드와 시작·종료 연결을 등록하고, 주입한 Runtime을 사용해 실행합니다. 상태·노드·간선 구성은 [LangGraph Graph API 문서](https://docs.langchain.com/oss/python/langgraph/graph-api)를 참고했습니다.
 
-`retrieve`는 선택 항목의 메타데이터를 ID로 조회해 항상 포함합니다. 해당 메타데이터가 없다면 색인 필요 안내를 반환하도록 구현합니다. 외부 문서는 `item_id`로 검색 범위를 제한합니다. 병합할 때 메타데이터를 우선 보존하고 동일 청크 ID 및 정규화한 본문이 같은 외부 청크를 제거한 뒤 1부터 번호를 부여합니다.
+`retrieve`는 선택 항목의 메타데이터를 ID로 조회해 항상 포함합니다. 해당 메타데이터가 없다면 색인 필요 안내를 제공합니다. 외부 문서는 `item_id`로 검색 범위를 제한합니다. 병합할 때 메타데이터를 우선 보존하고 동일 청크 ID 및 정규화한 본문이 같은 외부 청크를 제거한 뒤 1부터 번호를 부여합니다.
 
-`generate`는 번호·출처 유형·제목·출처·본문을 포함한 근거만 사용합니다. 근거가 질문을 뒷받침하지 못하면 확인 불가로 답합니다. 대화 기록은 질문 맥락에만 사용합니다. 생성 후 `[근거 N]`을 검증하여 실제 존재하는 번호만 허용하고, 실제 인용된 문서만 화면에 전달합니다. 잘못된 번호는 검증 실패로 처리해 근거가 있는 답변으로 표시하지 않습니다. 인용이 없으면 별도 안내가 필요합니다.
+`generate`는 번호·출처 유형·제목·출처·본문을 포함한 근거를 프롬프트로 제공합니다. 근거가 질문을 뒷받침하지 못하면 확인 불가로 답하도록 지시합니다. 대화 기록은 질문 맥락에만 사용합니다. 생성 후 `[근거 N]`을 검증하여 실제 존재하는 번호만 허용하고, 실제 인용된 문서만 화면에 전달합니다. 형식이 잘못되면 1회 재생성하고 같은 검증을 다시 적용합니다. 최종 실패는 답변 보류로 처리합니다. 인용 번호 검사는 주장 전체의 사실성을 자동으로 증명하는 검사가 아닙니다.
 
 ## 프롬프트 계약
 
@@ -110,10 +114,10 @@ UI는 서비스 함수를 호출하고, 서비스가 수집·색인·RAG 실행�
 | `keyword_extraction.txt` | 필수 프롬프트 1 | expert_role, item, question | 문자열 JSON 배열 |
 | `candidate_selection.txt` | 필수 프롬프트 2 | expert_role, item, question, candidates | candidate_ids 배열을 담은 JSON 객체 |
 | `answer_generation.txt` | 필수 프롬프트 3 | expert_role, item, question, history, evidence | `[근거 N]`이 포함된 답변 |
-| `condition_filter.txt` | F2011 후보 조건 확인 | expert_role, conditions, candidates | item_ids 배열을 담은 JSON 객체 |
+| `condition_filter.txt` | F2011 후보 조건 확인 | expert_role, conditions, candidates | item_ids와 검증할 constraints를 담은 JSON 객체 |
 | `domain_feature.txt` | F2010 특화 기능 | expert_role, feature_instruction, request, item, evidence | 근거를 포함한 기능 응답 |
 
-JSON 형식과 ID의 후보 목록 포함 여부는 코드로 검증합니다. 프롬프트만으로 필수 포함·출처 검증·조건 충족을 보장하지 않습니다.
+JSON 형식과 ID의 후보 목록 포함 여부는 코드로 검증합니다. 조건은 실제 속성에 eq/contains/gte/lte로 다시 적용합니다. 알 수 없는 값은 조건 충족으로 간주하지 않습니다. 프롬프트만으로 필수 포함·출처 검증·조건 충족을 보장하지 않습니다.
 
 ## 설정과 변경 이유
 

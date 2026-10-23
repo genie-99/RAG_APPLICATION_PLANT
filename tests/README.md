@@ -1,36 +1,47 @@
-# 테스트 실행과 검증 항목
+# 테스트 실행
 
-현재 구현한 단위 테스트는 PDF 로딩·OCR 캐시·청킹, 저장소 설정, 색인, 색인 실행 스크립트를 확인합니다. 전체 실행은 다음과 같습니다.
+프로젝트 루트에서 실행합니다. FastAPI·Streamlit·Chroma를 포함한 의존성이 필요합니다.
 
-```bash
-./.venv/Scripts/python.exe -X utf8 -m unittest discover -s tests/unit -v
-```
+~~~powershell
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests/unit -v
+~~~
 
-- `unit/test_pdf_chunking.py`: 원본 출처·페이지 번호, OCR 캐시, PDF 입력 경로.
-- `unit/test_store.py`: 환경 설정, 두 컬렉션 분리, 영속 저장과 모델 변경 방지.
-- `unit/test_indexing.py`: 중복 없는 갱신, 문서별 오래된 청크 정리, 실패 시 보존.
-- `unit/test_index_scripts.py`: RAG1/RAG2 저장소 연결, 모든 PDF 페이지 전달, `--dry-run`, 실패 종료와 완료 안내.
+2026-10-22 최종 실행: **98개 통과, 19.454초**. 실제 임시 Chroma를 사용하는 검사 3개도 실행됐습니다. 채팅 모델·HTTP 응답은 테스트 대역을 사용하며 외부 API를 호출하지 않습니다.
 
-특정 파일만 실행하려면 `-p test_index_scripts.py`처럼 지정합니다. 실제 Chroma 연동 테스트 2개는 관련 패키지가 없으면 건너뜁니다. 테스트는 임시 파일과 테스트용 저장소/임베딩을 사용하며 실제 임베딩 API를 호출하지 않습니다.
-
-아래 표는 프로젝트 전체에서 검증할 시나리오입니다. 아직 구현되지 않은 기능의 항목도 포함합니다.
-
-BGE-M3 버전의 출처 보존·토큰 길이 검사·GPU 필수 조건·컬렉션 분리·색인 명령 연결은
-`unit/test_bge_m3.py`로 확인합니다. 모델을 다운로드하지 않는 자동 검사이며,
-실제 GPU 확인 방법은 [로컬 임베딩 안내](../docs/bge_m3.md)에 있습니다.
-
-| 위치 | 핵심 시나리오 |
+| 파일 | 검증 내용 |
 | --- | --- |
-| `unit/` | 항목 ID 중복·누락 거부, 필수 속성이 포함된 색인 텍스트 |
-| `unit/` | 선택 항목 자체 문서를 LLM 선별·길이 제한이 제외하지 못함 |
-| `unit/` | 청크의 항목 ID·출처·PDF 쪽 번호 보존 |
-| `unit/` | 본문의 실제 인용만 선택, 존재하지 않는 근거 번호 거부 |
-| `unit/` | 파싱 불가 JSON·후보 밖 ID·충족 여부 불명확한 탐색 조건 처리 |
-| `integration/` | 항목 색인을 두 번 실행해도 저장 건수 동일 |
-| `integration/` | 다른 항목이 같은 문서를 색인해도 덮어쓰지 않음 |
-| `integration/` | 청킹 설정 변경 후 이전의 남는 청크가 제거됨 |
-| `integration/` | 같은 검색어 재사용 시 외부 호출 없음, 색인 실패 후 정상 재시도 |
-| `integration/` | 선택 항목 메타데이터가 항상 포함되고 타 항목 문서는 제외 |
-| `integration/` | 두 노드 그래프에서 근거 없는 질문에 확인 불가 응답 |
+| test_pdf_chunking.py | PDF 출처·페이지, OCR 캐시, 실패한 추출 처리 |
+| test_store.py | 환경 설정, 컬렉션 분리, 영속 저장, 임베딩 모델 변경 거부 |
+| test_indexing.py | 중복 없는 갱신, 오래된 청크 정리, 부분 실패 복구 |
+| test_index_scripts.py | 두 저장소 연결, 모든 PDF 페이지 전달, dry-run, 실패 종료 |
+| test_bge_m3.py | 토큰 길이, GPU 필요 조건, 컬렉션 분리. 실제 GPU 실행은 아님 |
+| test_retrieval.py | 고정 메타데이터, 항목 필터, 유사도/MMR, 중복 제거, top_k=0 |
+| test_application.py | 그래프·인용·검색어·후보·조건·캐시·HTTP 정책, 형식 오류 1회 재시도 |
+| test_interfaces.py | FastAPI 계약·오류 비노출, 출처 기록, 문서 묶음 재사용, 평가, Streamlit 위젯 |
 
-키 누락·색인 없음·인용 없음·진행 표시·사용자별/항목별 대화 분리·위험 도메인 안내는 화면 검증도 수행합니다. 외부 API가 필요 없는 검증부터 추가하고 실제 외부 호출이 필요한 검증은 구분하여 실행합니다.
+특정 테스트만 실행하려면 -p test_application.py처럼 지정합니다. 파일/저장소는 임시 디렉터리를 사용합니다.
+
+## 브라우저 검사
+
+Playwright가 필요합니다. 이 환경의 검증 버전은 1.64.0이며 설치된 Microsoft Edge를 headless 모드로 사용했습니다.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip install playwright
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests/browser -v
+~~~
+
+최종 결과: **1개 통과, 4.168초**. 한 시나리오 안에서 채팅·근거 펼치기·식물별 기록 복원·조건 검색·관리 가이드·오류 표시·모바일 배치를 확인합니다. 브라우저 요청은 FastAPI TestClient로 전달하고 모델은 테스트 대역을 사용합니다. 공개 서버나 실제 외부 API는 실행하지 않습니다.
+
+검사 중 docs/screenshots/frontend_desktop.png와 frontend_mobile.png를 갱신합니다. 다른 브라우저는 PLAYWRIGHT_BROWSER_CHANNEL로 지정합니다. Windows 외 환경은 Playwright Chromium 설치가 필요합니다.
+
+## 실제 연결 검사
+
+아래 명령은 명시적으로 실행할 때만 실제 모델/API를 호출합니다.
+
+~~~powershell
+.\.venv\Scripts\python.exe -X utf8 -m scripts.check_services --chat --wikipedia
+.\.venv\Scripts\python.exe -X utf8 -m scripts.check_application
+.\.venv\Scripts\python.exe -X utf8 -m scripts.evaluate_rag --item-id plant-0001
+~~~
+
+check_runtime과 evaluate_rag --dry-run은 외부 모델을 호출하지 않습니다. 실제 결과와 자동 검사 범위의 차이는 [검증 기록](../docs/validation.md)에 설명했습니다.
